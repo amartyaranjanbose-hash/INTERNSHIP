@@ -1,397 +1,392 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CodeAlpha Python Suite</title>
+  <title>CodeAlpha Suite</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            zinc: { 950: '#09090b', 900: '#18181b', 800: '#27272a' }
+          }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg: #0b0f19;
-      --surface: #131b2e;
-      --surface-hover: #1a243d;
-      --border: #24304f;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-hover: #0ea5e9;
-      --success: #22c55e;
-      --danger: #ef4444;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #172038 0%, var(--bg) 60%);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      padding: 2.5rem 1rem;
+      background-color: #09090b;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.08) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.08) 0px, transparent 50%);
     }
-
-    .app {
-      width: 100%;
-      max-width: 720px;
-    }
-
-    header {
-      text-align: center;
-      margin-bottom: 1.75rem;
-    }
-
-    header h1 {
-      font-size: 1.9rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      background: linear-gradient(90deg, #e2e8f0, #38bdf8);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    header p {
-      color: var(--muted);
-      font-size: 0.92rem;
-      margin-top: 0.35rem;
-    }
-
-    /* Tabs */
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.5rem;
-      background: var(--surface);
-      padding: 0.4rem;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      margin-bottom: 1.25rem;
-    }
-
-    .tab-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 0.65rem 0.75rem;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .tab-btn:hover { color: var(--text); background: var(--surface-hover); }
-    .tab-btn.active { background: var(--accent); color: #08101c; }
-
-    /* Cards */
-    .card {
-      display: none;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.75rem;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
-      animation: fadeIn 0.2s ease;
-    }
-
-    .card.active { display: block; }
-
+    .fade-in { animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+      from { opacity: 0; transform: translateY(8px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
-
-    .card h2 {
-      font-size: 1.25rem;
-      margin-bottom: 0.35rem;
-    }
-
-    .subtitle {
-      color: var(--muted);
-      font-size: 0.88rem;
-      margin-bottom: 1.25rem;
-    }
-
-    /* Controls */
-    input[type="text"], textarea {
-      width: 100%;
-      background: #0d1322;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 0.7rem 0.9rem;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    input[type="text"]:focus, textarea:focus {
-      border-color: var(--accent);
-    }
-
-    .btn {
-      background: var(--accent);
-      color: #08101c;
-      border: none;
-      padding: 0.7rem 1.2rem;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: background 0.2s, transform 0.1s;
-      white-space: nowrap;
-    }
-
-    .btn:hover { background: var(--accent-hover); }
-    .btn:active { transform: scale(0.98); }
-
-    .btn-secondary {
-      background: var(--surface-hover);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-secondary:hover { background: #23304f; }
-
-    .row {
-      display: flex;
-      gap: 0.6rem;
-      align-items: center;
-      margin-top: 0.75rem;
-    }
-
-    /* Hangman */
-    .hm-display {
-      text-align: center;
-      font-family: "Courier New", monospace;
-      font-size: 2.2rem;
-      font-weight: 700;
-      letter-spacing: 0.35em;
-      padding: 1.4rem 1rem;
-      background: #0d1322;
-      border: 1px dashed var(--border);
-      border-radius: 10px;
-      margin-bottom: 1rem;
-    }
-
-    .hm-stats {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 1rem;
-    }
-
-    .status-banner {
-      padding: 0.65rem 0.9rem;
-      border-radius: 8px;
-      background: #0d1322;
-      border-left: 3px solid var(--accent);
-      font-size: 0.9rem;
-      margin-bottom: 1rem;
-    }
-
-    .status-banner.win { border-left-color: var(--success); color: #86efac; }
-    .status-banner.lose { border-left-color: var(--danger); color: #fca5a5; }
-
-    /* Chat */
-    .chat-box {
-      height: 280px;
-      overflow-y: auto;
-      background: #0d1322;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.6rem;
-      margin-bottom: 0.75rem;
-    }
-
-    .bubble {
-      max-width: 80%;
-      padding: 0.6rem 0.9rem;
-      border-radius: 12px;
-      font-size: 0.92rem;
-      line-height: 1.4;
-    }
-
-    .bubble.bot {
-      align-self: flex-start;
-      background: var(--surface-hover);
-      border-bottom-left-radius: 2px;
-    }
-
-    .bubble.user {
-      align-self: flex-end;
-      background: var(--accent);
-      color: #08101c;
-      font-weight: 500;
-      border-bottom-right-radius: 2px;
-    }
-
-    /* Email Extractor */
-    textarea {
-      min-height: 130px;
-      resize: vertical;
-      font-family: inherit;
-    }
-
-    .email-results {
-      margin-top: 1rem;
-      background: #0d1322;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.9rem 1rem;
-      font-family: "Courier New", monospace;
-      font-size: 0.9rem;
-      white-space: pre-wrap;
-      min-height: 60px;
-      color: #7dd3fc;
-    }
-
-    footer {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.8rem;
-      margin-top: 1.5rem;
-    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
   </style>
 </head>
-<body>
-  <div class="app">
-    <header>
-      <h1>CodeAlpha Python Suite</h1>
-      <p>Interactive web apps powered by Flask &amp; deployed on Vercel</p>
-    </header>
+<body class="text-zinc-100 min-h-screen flex antialiased selection:bg-sky-500/30 selection:text-sky-200">
 
-    <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('hangman', this)">🎮 Hangman</button>
-      <button class="tab-btn" onclick="switchTab('chatbot', this)">🤖 Chatbot</button>
-      <button class="tab-btn" onclick="switchTab('emails', this)">📧 Email Extractor</button>
+  <!-- Desktop Sidebar -->
+  <aside class="hidden md:flex flex-col w-64 border-r border-zinc-800/80 bg-zinc-950/60 backdrop-blur-xl p-4 justify-between">
+    <div>
+      <!-- Brand -->
+      <div class="flex items-center gap-3 px-2 py-3 mb-6">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-400 to-violet-500 flex items-center justify-center shadow-lg shadow-sky-500/20">
+          <i data-lucide="terminal" class="w-4 h-4 text-zinc-950 stroke-[2.5]"></i>
+        </div>
+        <div>
+          <h1 class="text-sm font-semibold tracking-tight text-white">CodeAlpha</h1>
+          <p class="text-[11px] text-zinc-400">Python Web Suite</p>
+        </div>
+      </div>
+
+      <!-- Nav Links -->
+      <nav class="space-y-1">
+        <button onclick="switchTab('hangman')" id="nav-hangman"
+          class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all bg-zinc-800/90 text-white shadow-sm">
+          <i data-lucide="gamepad-2" class="w-4 h-4 text-sky-400"></i>
+          Hangman Game
+        </button>
+        <button onclick="switchTab('chatbot')" id="nav-chatbot"
+          class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/70">
+          <i data-lucide="bot" class="w-4 h-4"></i>
+          Rule-Based Chatbot
+        </button>
+        <button onclick="switchTab('emails')" id="nav-emails"
+          class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/70">
+          <i data-lucide="mail-search" class="w-4 h-4"></i>
+          Email Extractor
+        </button>
+      </nav>
     </div>
 
-    <!-- 1. Hangman -->
-    <section id="tab-hangman" class="card active">
-      <h2>Hangman Game</h2>
-      <p class="subtitle">Guess the hidden programming word before you run out of attempts.</p>
-
-      <div id="hm-word" class="hm-display">_ _ _ _ _ _</div>
-
-      <div class="hm-stats">
-        <span>Attempts left: <strong id="hm-left" style="color: var(--text);">6</strong></span>
-        <span>Guessed: <strong id="hm-guessed" style="color: var(--text);">None</strong></span>
+    <!-- Footer Status Pill -->
+    <div class="px-3 py-3 rounded-xl border border-zinc-800/80 bg-zinc-900/40">
+      <div class="flex items-center gap-2 text-xs text-zinc-300">
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+        </span>
+        Flask API Connected
       </div>
+      <p class="text-[11px] text-zinc-500 mt-1">Deployed on Vercel Serverless</p>
+    </div>
+  </aside>
 
-      <div id="hm-msg" class="status-banner">Click <strong>New Game</strong> to start playing.</div>
-
-      <div class="row">
-        <button class="btn btn-secondary" onclick="startHangman()">New Game</button>
-        <input id="hm-input" type="text" maxlength="1" placeholder="Enter a letter (a–z)"
-               onkeydown="if(event.key==='Enter') guessHangman()" />
-        <button class="btn" onclick="guessHangman()">Guess</button>
+  <!-- Main Area -->
+  <main class="flex-1 flex flex-col min-w-0">
+    <!-- Mobile Top Bar -->
+    <header class="md:hidden flex items-center justify-between px-4 py-3 border-b border-zinc-800/80 bg-zinc-950/80 backdrop-blur-xl sticky top-0 z-10">
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded-md bg-gradient-to-br from-sky-400 to-violet-500 flex items-center justify-center">
+          <i data-lucide="terminal" class="w-3.5 h-3.5 text-zinc-950 stroke-[2.5]"></i>
+        </div>
+        <span class="font-semibold text-sm">CodeAlpha Suite</span>
       </div>
-    </section>
-
-    <!-- 2. Chatbot -->
-    <section id="tab-chatbot" class="card">
-      <h2>Basic Rule-Based Chatbot</h2>
-      <p class="subtitle">Try saying <em>"hello"</em>, <em>"how are you"</em>, <em>"your name"</em>, or <em>"bye"</em>.</p>
-
-      <div id="chat-log" class="chat-box">
-        <div class="bubble bot">🤖 Bot: Hi! I'm ready. Say "hello" to start!</div>
+      <div class="flex gap-1">
+        <button onclick="switchTab('hangman')" class="mobile-tab px-2.5 py-1.5 rounded-md text-xs font-medium bg-zinc-800 text-white" data-tab="hangman">Hangman</button>
+        <button onclick="switchTab('chatbot')" class="mobile-tab px-2.5 py-1.5 rounded-md text-xs font-medium text-zinc-400" data-tab="chatbot">Chat</button>
+        <button onclick="switchTab('emails')" class="mobile-tab px-2.5 py-1.5 rounded-md text-xs font-medium text-zinc-400" data-tab="emails">Emails</button>
       </div>
+    </header>
 
-      <div class="row">
-        <input id="chat-input" type="text" placeholder="Type a message..."
-               onkeydown="if(event.key==='Enter') sendChat()" />
-        <button class="btn" onclick="sendChat()">Send</button>
+    <!-- Content Container -->
+    <div class="flex-1 flex items-center justify-center p-4 md:p-10">
+      <div class="w-full max-w-2xl">
+
+        <!-- 1. HANGMAN -->
+        <section id="tab-hangman" class="panel fade-in bg-zinc-900/60 backdrop-blur-xl border border-zinc-800/90 rounded-2xl p-6 md:p-8 shadow-2xl shadow-black/50">
+          <div class="flex items-start justify-between mb-6">
+            <div>
+              <h2 class="text-xl font-semibold tracking-tight text-white">Hangman Game</h2>
+              <p class="text-sm text-zinc-400 mt-0.5">Guess the hidden programming word in 6 attempts.</p>
+            </div>
+            <span id="hm-badge" class="px-2.5 py-1 rounded-full text-xs font-medium border border-zinc-700 bg-zinc-800/70 text-zinc-300">
+              Ready
+            </span>
+          </div>
+
+          <div class="grid md:grid-cols-[150px_1fr] gap-6 items-center bg-zinc-950/70 border border-zinc-800/80 rounded-xl p-5 mb-6">
+            <!-- SVG Gallows -->
+            <svg viewBox="0 0 120 120" class="w-32 h-32 mx-auto stroke-zinc-600 fill-none stroke-[3] stroke-linecap-round stroke-linejoin-round">
+              <line x1="15" y1="108" x2="105" y2="108" />
+              <line x1="35" y1="108" x2="35" y2="18" />
+              <line x1="35" y1="18" x2="78" y2="18" />
+              <line x1="78" y1="18" x2="78" y2="30" />
+              <!-- Parts shown based on wrong guesses -->
+              <circle id="hm-p1" cx="78" cy="40" r="10" class="stroke-sky-400 opacity-0 transition-opacity duration-300" />
+              <line id="hm-p2" x1="78" y1="50" x2="78" y2="78" class="stroke-sky-400 opacity-0 transition-opacity duration-300" />
+              <line id="hm-p3" x1="78" y1="58" x2="64" y2="70" class="stroke-sky-400 opacity-0 transition-opacity duration-300" />
+              <line id="hm-p4" x1="78" y1="58" x2="92" y2="70" class="stroke-sky-400 opacity-0 transition-opacity duration-300" />
+              <line id="hm-p5" x1="78" y1="78" x2="66" y2="96" class="stroke-sky-400 opacity-0 transition-opacity duration-300" />
+              <line id="hm-p6" x1="78" y1="78" x2="90" y2="96" class="stroke-sky-400 opacity-0 transition-opacity duration-300" />
+            </svg>
+
+            <div class="text-center md:text-left">
+              <div id="hm-word" class="font-mono text-3xl md:text-4xl font-bold tracking-[0.25em] text-white mb-4">
+                _ _ _ _ _ _
+              </div>
+              <div class="flex flex-wrap justify-center md:justify-start gap-2 text-xs">
+                <span class="px-2.5 py-1 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300">
+                  Attempts left: <strong id="hm-left" class="text-white">6</strong>
+                </span>
+                <span class="px-2.5 py-1 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300">
+                  Guessed: <strong id="hm-guessed" class="text-sky-400">None</strong>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div id="hm-msg" class="text-sm px-4 py-3 rounded-lg bg-zinc-950/60 border border-zinc-800 text-zinc-300 mb-5">
+            Click <strong class="text-white">New Game</strong> to start playing.
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <button onclick="startHangman()"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-700 transition">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              New Game
+            </button>
+            <input id="hm-input" type="text" maxlength="1" placeholder="Type a letter (a–z)..."
+              onkeydown="if(event.key==='Enter') guessHangman()"
+              class="flex-1 bg-zinc-950 border border-zinc-800 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-lg px-4 py-2.5 text-sm text-white placeholder-zinc-500 outline-none transition" />
+            <button onclick="guessHangman()"
+              class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold bg-sky-500 hover:bg-sky-400 text-zinc-950 transition shadow-lg shadow-sky-500/20">
+              Guess
+            </button>
+          </div>
+        </section>
+
+        <!-- 2. CHATBOT -->
+        <section id="tab-chatbot" class="panel hidden fade-in bg-zinc-900/60 backdrop-blur-xl border border-zinc-800/90 rounded-2xl p-6 md:p-8 shadow-2xl shadow-black/50">
+          <div class="flex items-start justify-between mb-5">
+            <div>
+              <h2 class="text-xl font-semibold tracking-tight text-white">Rule-Based Chatbot</h2>
+              <p class="text-sm text-zinc-400 mt-0.5">Simple Python pattern-matching assistant.</p>
+            </div>
+            <button onclick="clearChat()" class="text-xs text-zinc-400 hover:text-white flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg hover:bg-zinc-800 transition">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Clear
+            </button>
+          </div>
+
+          <div id="chat-log" class="h-80 overflow-y-auto bg-zinc-950/70 border border-zinc-800/80 rounded-xl p-4 space-y-3 mb-4">
+            <div class="flex items-start gap-2.5">
+              <div class="w-7 h-7 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center shrink-0">
+                <i data-lucide="bot" class="w-3.5 h-3.5 text-sky-400"></i>
+              </div>
+              <div class="bg-zinc-800/80 text-zinc-200 text-sm px-3.5 py-2.5 rounded-2xl rounded-tl-sm max-w-[82%] leading-relaxed">
+                Hi! I'm ready to chat. Try clicking a quick prompt below or type your own message.
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Prompts -->
+          <div class="flex flex-wrap gap-2 mb-3">
+            <button onclick="quickChat('hello')" class="text-xs px-3 py-1.5 rounded-full bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 transition">"hello"</button>
+            <button onclick="quickChat('how are you')" class="text-xs px-3 py-1.5 rounded-full bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 transition">"how are you"</button>
+            <button onclick="quickChat('your name')" class="text-xs px-3 py-1.5 rounded-full bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 transition">"your name"</button>
+            <button onclick="quickChat('bye')" class="text-xs px-3 py-1.5 rounded-full bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 transition">"bye"</button>
+          </div>
+
+          <div class="flex gap-2.5">
+            <input id="chat-input" type="text" placeholder="Type a message..."
+              onkeydown="if(event.key==='Enter') sendChat()"
+              class="flex-1 bg-zinc-950 border border-zinc-800 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-lg px-4 py-2.5 text-sm text-white placeholder-zinc-500 outline-none transition" />
+            <button onclick="sendChat()"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold bg-sky-500 hover:bg-sky-400 text-zinc-950 transition shadow-lg shadow-sky-500/20">
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </section>
+
+        <!-- 3. EMAIL EXTRACTOR -->
+        <section id="tab-emails" class="panel hidden fade-in bg-zinc-900/60 backdrop-blur-xl border border-zinc-800/90 rounded-2xl p-6 md:p-8 shadow-2xl shadow-black/50">
+          <div class="mb-5">
+            <h2 class="text-xl font-semibold tracking-tight text-white">Email Extractor</h2>
+            <p class="text-sm text-zinc-400 mt-0.5">Regex-powered deduplication and sorting for raw text.</p>
+          </div>
+
+          <textarea id="email-input" rows="5"
+            placeholder="Paste text containing emails (e.g. Contact support@example.com or admin@university.edu)..."
+            class="w-full bg-zinc-950 border border-zinc-800 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-xl p-4 text-sm text-white placeholder-zinc-500 outline-none transition resize-y mb-4"></textarea>
+
+          <div class="flex flex-wrap gap-2.5 mb-5">
+            <button onclick="extractEmails()"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold bg-sky-500 hover:bg-sky-400 text-zinc-950 transition shadow-lg shadow-sky-500/20">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              Extract Emails
+            </button>
+            <button onclick="copyEmails(this)"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 transition">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>Copy</span>
+            </button>
+            <button onclick="downloadEmails()"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              Download .txt
+            </button>
+          </div>
+
+          <div id="email-output" class="bg-zinc-950/70 border border-zinc-800/80 rounded-xl p-4 min-h-[90px] font-mono text-sm text-zinc-400">
+            Extracted emails will appear here...
+          </div>
+        </section>
+
       </div>
-    </section>
-
-    <!-- 3. Email Extractor -->
-    <section id="tab-emails" class="card">
-      <h2>Email Extractor</h2>
-      <p class="subtitle">Paste any raw text below to extract unique, sorted email addresses.</p>
-
-      <textarea id="email-input" placeholder="e.g. Reach us at support@example.com or admin@university.edu..."></textarea>
-
-      <div class="row">
-        <button class="btn" onclick="extractEmails()">Extract Emails</button>
-        <button class="btn btn-secondary" onclick="copyEmails()">Copy Results</button>
-        <button class="btn btn-secondary" onclick="downloadEmails()">Download .txt</button>
-      </div>
-
-      <div id="email-output" class="email-results">Extracted emails will appear here...</div>
-    </section>
-
-    <footer>Built with Python (Flask) &amp; Vercel Serverless Functions</footer>
-  </div>
+    </div>
+  </main>
 
   <script>
-    function switchTab(name, btn) {
-      document.querySelectorAll(".card").forEach(c => c.classList.remove("active"));
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      document.getElementById("tab-" + name).classList.add("active");
-      btn.classList.add("active");
+    lucide.createIcons();
+
+    function switchTab(name) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + name).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.className = 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/70';
+        const icon = b.querySelector('svg');
+        if (icon) icon.classList.remove('text-sky-400');
+      });
+      const activeNav = document.getElementById('nav-' + name);
+      activeNav.className = 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all bg-zinc-800/90 text-white shadow-sm';
+      const activeIcon = activeNav.querySelector('svg');
+      if (activeIcon) activeIcon.classList.add('text-sky-400');
+
+      document.querySelectorAll('.mobile-tab').forEach(b => {
+        b.className = b.dataset.tab === name
+          ? 'mobile-tab px-2.5 py-1.5 rounded-md text-xs font-medium bg-zinc-800 text-white'
+          : 'mobile-tab px-2.5 py-1.5 rounded-md text-xs font-medium text-zinc-400';
+      });
     }
 
     // --- Hangman ---
     let hmState = null;
 
+    function updateGallows(incorrect) {
+      for (let i = 1; i <= 6; i++) {
+        const el = document.getElementById('hm-p' + i);
+        el.style.opacity = i <= incorrect ? '1' : '0';
+      }
+    }
+
     async function startHangman() {
-      const res = await fetch("/api/hangman/start", { method: "POST" });
+      const res = await fetch('/api/hangman/start', { method: 'POST' });
       hmState = await res.json();
-      document.getElementById("hm-word").textContent = hmState.display;
-      document.getElementById("hm-left").textContent = 6;
-      document.getElementById("hm-guessed").textContent = "None";
-      const banner = document.getElementById("hm-msg");
-      banner.className = "status-banner";
-      banner.textContent = hmState.message;
-      document.getElementById("hm-input").focus();
+      document.getElementById('hm-word').textContent = hmState.display;
+      document.getElementById('hm-left').textContent = 6;
+      document.getElementById('hm-guessed').textContent = 'None';
+      updateGallows(0);
+      const badge = document.getElementById('hm-badge');
+      badge.textContent = 'Playing';
+      badge.className = 'px-2.5 py-1 rounded-full text-xs font-medium border border-sky-500/30 bg-sky-500/10 text-sky-400';
+      const msg = document.getElementById('hm-msg');
+      msg.className = 'text-sm px-4 py-3 rounded-lg bg-zinc-950/60 border border-zinc-800 text-zinc-300 mb-5';
+      msg.textContent = hmState.message;
+      document.getElementById('hm-input').focus();
     }
 
     async function guessHangman() {
-      if (!hmState || hmState.status !== "playing") return;
-      const input = document.getElementById("hm-input");
+      if (!hmState || hmState.status !== 'playing') return;
+      const input = document.getElementById('hm-input');
       const guess = input.value;
-      input.value = "";
+      input.value = '';
       if (!guess.trim()) return;
 
-      const res = await fetch("/api/hangman/guess", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+      const res = await fetch('/api/hangman/guess', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...hmState, guess })
       });
       hmState = await res.json();
-      document.getElementById("hm-word").textContent = hmState.display;
-      document.getElementById("hm-left").textContent = hmState.remaining ?? 6;
-      document.getElementById("hm-guessed").textContent =
-        hmState.guessed_letters.length ? hmState.guessed_letters.join(", ") : "None";
+      document.getElementById('hm-word').textContent = hmState.display;
+      document.getElementById('hm-left').textContent = hmState.remaining ?? 6;
+      document.getElementById('hm-guessed').textContent =
+        hmState.guessed_letters.length ? hmState.guessed_letters.join(', ') : 'None';
+      updateGallows(hmState.incorrect_guesses);
 
-      const banner = document.getElementById("hm-msg");
-      banner.textContent = hmState.message;
-      banner.className = "status-banner" + (hmState.status === "won" ? " win" : hmState.status === "lost" ? " lose" : "");
+      const msg = document.getElementById('hm-msg');
+      const badge = document.getElementById('hm-badge');
+      msg.textContent = hmState.message;
+
+      if (hmState.status === 'won') {
+        badge.textContent = 'Victory';
+        badge.className = 'px-2.5 py-1 rounded-full text-xs font-medium border border-emerald-500/30 bg-emerald-500/10 text-emerald-400';
+        msg.className = 'text-sm px-4 py-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 mb-5';
+      } else if (hmState.status === 'lost') {
+        badge.textContent = 'Game Over';
+        badge.className = 'px-2.5 py-1 rounded-full text-xs font-medium border border-rose-500/30 bg-rose-500/10 text-rose-400';
+        msg.className = 'text-sm px-4 py-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-300 mb-5';
+      }
       input.focus();
     }
 
     // --- Chatbot ---
+    function quickChat(text) {
+      document.getElementById('chat-input').value = text;
+      sendChat();
+    }
+
+    function clearChat() {
+      document.getElementById('chat-log').innerHTML = `
+        <div class="flex items-start gap-2.5">
+          <div class="w-7 h-7 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center shrink-0">
+            <i data-lucide="bot" class="w-3.5 h-3.5 text-sky-400"></i>
+          </div>
+          <div class="bg-zinc-800/80 text-zinc-200 text-sm px-3.5 py-2.5 rounded-2xl rounded-tl-sm max-w-[82%]">
+            Chat cleared. Say "hello" to start again!
+          </div>
+        </div>`;
+      lucide.createIcons();
+    }
+
     async function sendChat() {
-      const input = document.getElementById("chat-input");
+      const input = document.getElementById('chat-input');
       const msg = input.value.trim();
       if (!msg) return;
-      input.value = "";
+      input.value = '';
 
-      const log = document.getElementById("chat-log");
-      log.innerHTML += `<div class="bubble user">${escapeHtml(msg)}</div>`;
+      const log = document.getElementById('chat-log');
+      log.innerHTML += `
+        <div class="flex justify-end">
+          <div class="bg-sky-500 text-zinc-950 font-medium text-sm px-3.5 py-2.5 rounded-2xl rounded-tr-sm max-w-[82%]">
+            ${escapeHtml(msg)}
+          </div>
+        </div>`;
       log.scrollTop = log.scrollHeight;
 
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: msg })
       });
       const data = await res.json();
-      log.innerHTML += `<div class="bubble bot">${escapeHtml(data.reply)}</div>`;
+      log.innerHTML += `
+        <div class="flex items-start gap-2.5">
+          <div class="w-7 h-7 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center shrink-0">
+            <i data-lucide="bot" class="w-3.5 h-3.5 text-sky-400"></i>
+          </div>
+          <div class="bg-zinc-800/80 text-zinc-200 text-sm px-3.5 py-2.5 rounded-2xl rounded-tl-sm max-w-[82%] leading-relaxed">
+            ${escapeHtml(data.reply)}
+          </div>
+        </div>`;
+      lucide.createIcons();
       log.scrollTop = log.scrollHeight;
     }
 
@@ -399,34 +394,46 @@
     let lastEmails = [];
 
     async function extractEmails() {
-      const text = document.getElementById("email-input").value;
-      const res = await fetch("/api/extract-emails", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+      const text = document.getElementById('email-input').value;
+      const res = await fetch('/api/extract-emails', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text })
       });
       const data = await res.json();
       lastEmails = data.emails || [];
-      document.getElementById("email-output").textContent =
-        data.count ? `Found ${data.count} unique email(s):\n\n` + lastEmails.join("\n") : "No email addresses found.";
+      const out = document.getElementById('email-output');
+      if (!lastEmails.length) {
+        out.innerHTML = '<span class="text-zinc-500">No email addresses found.</span>';
+        return;
+      }
+      out.innerHTML =
+        `<div class="text-xs text-zinc-400 mb-3 font-sans">Found <strong class="text-white">${lastEmails.length}</strong> unique email(s):</div>` +
+        `<div class="flex flex-wrap gap-2">` +
+        lastEmails.map(e => `<span class="px-2.5 py-1 rounded-md bg-sky-500/10 border border-sky-500/20 text-sky-300 text-xs">${escapeHtml(e)}</span>`).join('') +
+        `</div>`;
     }
 
-    function copyEmails() {
+    function copyEmails(btn) {
       if (!lastEmails.length) return;
-      navigator.clipboard.writeText(lastEmails.join("\n"));
+      navigator.clipboard.writeText(lastEmails.join('\n'));
+      const label = btn.querySelector('span');
+      const old = label.textContent;
+      label.textContent = 'Copied!';
+      setTimeout(() => label.textContent = old, 1500);
     }
 
     function downloadEmails() {
       if (!lastEmails.length) return;
-      const blob = new Blob([lastEmails.join("\n")], { type: "text/plain" });
-      const a = document.createElement("a");
+      const blob = new Blob([lastEmails.join('\n')], { type: 'text/plain' });
+      const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = "extracted_emails.txt";
+      a.download = 'extracted_emails.txt';
       a.click();
     }
 
     function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
   </script>
 </body>
